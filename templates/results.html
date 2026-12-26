@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Search Results — Disaster Relief Resource Finder{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="page-head-row">
+      <div>
+        <h1 class="page-title">
+          {% if selected_type %}{{ selected_type }} Resources{% else %}All Relief Resources{% endif %}
+        </h1>
+        <p class="page-subtitle">
+          Showing <strong>{{ resources | length }}</strong>
+          {% if resources | length == 1 %}result{% else %}results{% endif %}
+          {% if keyword %}for &ldquo;<strong>{{ keyword }}</strong>&rdquo;{% endif %}
+          {% if selected_status %}&middot; Status: <strong>{{ selected_status }}</strong>{% endif %}
+        </p>
+      </div>
+      <a href="{{ url_for('add_resource', type=selected_type) }}" class="btn btn-primary">
+        + Add Resource
+      </a>
+    </div>
+
+    <form action="{{ url_for('search') }}" method="get" class="filter-bar" role="search">
+      <div class="search-field-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input
+          type="search"
+          name="q"
+          value="{{ keyword }}"
+          class="search-input"
+          placeholder="Search name, location, or description..."
+          aria-label="Search keywords"
+        />
+      </div>
+
+      <select name="type" class="search-select" aria-label="Filter by resource category">
+        <option value="">All Categories</option>
+        {% for rtype in resource_types %}
+          <option value="{{ rtype }}" {% if selected_type == rtype %}selected{% endif %}>{{ rtype }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="status" class="search-select" aria-label="Filter by availability status">
+        <option value="">Any Status</option>
+        {% for rstatus in resource_statuses %}
+          <option value="{{ rstatus }}" {% if selected_status == rstatus %}selected{% endif %}>{{ rstatus }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-primary">Apply</button>
+      {% if keyword or selected_type or selected_status %}
+        <a href="{{ url_for('search') }}" class="btn btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="quick-pills" aria-label="Category filter shortcuts">
+      <a
+        href="{{ url_for('search', q=keyword, status=selected_status) }}"
+        class="pill {% if not selected_type %}is-active{% endif %}"
+      >All ({{ stats.total }})</a>
+      {% for rtype in resource_types %}
+        <a
+          href="{{ url_for('search', q=keyword, type=rtype, status=selected_status) }}"
+          class="pill pill-{{ rtype | lower }} {% if selected_type == rtype %}is-active{% endif %}"
+        >{{ rtype }} ({{ stats.by_type[rtype] }})</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if resources %}
+      <div class="resource-grid">
+        {% for resource in resources %}
+          {% include "_resource_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+            <path d="M8 11h6"/>
+          </svg>
+        </div>
+        <h2>No matching resources found</h2>
+        <p>
+          Try broadening your keyword, clearing the category or status filter,
+          or contribute a new relief resource if you know one nearby.
+        </p>
+        <div class="empty-actions">
+          <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Home</a>
+          <a href="{{ url_for('search') }}" class="btn btn-primary">Show All Resources</a>
+          <a href="{{ url_for('add_resource') }}" class="btn btn-ghost">+ Add Resource</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

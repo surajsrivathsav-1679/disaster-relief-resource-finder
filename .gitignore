@@ -1,0 +1,22 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database (auto-created & seeded on first run)
+*.db
+instance/
+
+# Environment & secrets
+.env
+.env.*
+
+# macOS / editor metadata
+.DS_Store
+.vscode/
+.idea/

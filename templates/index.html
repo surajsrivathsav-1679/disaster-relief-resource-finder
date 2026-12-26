@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Disaster Relief Resource Finder — Locate Emergency Aid{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <span class="hero-eyebrow">Community-Powered Emergency Hub</span>
+    <h1 class="hero-title">Find essential relief supplies nearby &mdash; fast.</h1>
+    <p class="hero-subtitle">
+      Search real-time listings for <strong>food</strong>, <strong>clean water</strong>,
+      <strong>shelter</strong>, and <strong>medical aid</strong>. Check live stock status before you travel.
+    </p>
+
+    <form action="{{ url_for('search') }}" method="get" class="hero-search" role="search">
+      <div class="search-field-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input
+          type="search"
+          name="q"
+          class="search-input"
+          placeholder="Search by area, resource name, or supply (e.g., Marathahalli, insulin, drinking water)"
+          aria-label="Search emergency resources"
+        />
+      </div>
+      <select name="type" class="search-select" aria-label="Filter by category">
+        <option value="">All Categories</option>
+        {% for rtype in resource_types %}
+          <option value="{{ rtype }}">{{ rtype }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-lg">Search Aid</button>
+    </form>
+
+    <div class="category-grid" aria-label="Quick category access">
+      <a href="{{ url_for('search', type='Food') }}" class="cat-card cat-food">
+        <span class="cat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+            <path d="M7 2v20"/>
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+          </svg>
+        </span>
+        <span class="cat-info">
+          <span class="cat-name">Food</span>
+          <span class="cat-count">{{ stats.by_type['Food'] }} centers</span>
+        </span>
+      </a>
+
+      <a href="{{ url_for('search', type='Water') }}" class="cat-card cat-water">
+        <span class="cat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </span>
+        <span class="cat-info">
+          <span class="cat-name">Water</span>
+          <span class="cat-count">{{ stats.by_type['Water'] }} stations</span>
+        </span>
+      </a>
+
+      <a href="{{ url_for('search', type='Shelter') }}" class="cat-card cat-shelter">
+        <span class="cat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 10v10h14V10"/>
+            <path d="M9 20v-6h6v6"/>
+          </svg>
+        </span>
+        <span class="cat-info">
+          <span class="cat-name">Shelter</span>
+          <span class="cat-count">{{ stats.by_type['Shelter'] }} shelters</span>
+        </span>
+      </a>
+
+      <a href="{{ url_for('search', type='Medical') }}" class="cat-card cat-medical">
+        <span class="cat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <path d="M12 8v8M8 12h8"/>
+          </svg>
+        </span>
+        <span class="cat-info">
+          <span class="cat-name">Medical</span>
+          <span class="cat-count">{{ stats.by_type['Medical'] }} aid posts</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="stats-strip" aria-label="Live resource status summary">
+  <div class="container stats-grid">
+    <div class="stat-tile">
+      <span class="stat-value">{{ stats.total }}</span>
+      <span class="stat-label">Listed Resources</span>
+    </div>
+    <a href="{{ url_for('search', status='Available') }}" class="stat-tile stat-available">
+      <span class="stat-value">{{ stats.available }}</span>
+      <span class="stat-label">Available Now</span>
+    </a>
+    <a href="{{ url_for('search', status='Low Stock') }}" class="stat-tile stat-low">
+      <span class="stat-value">{{ stats.low_stock }}</span>
+      <span class="stat-label">Low Stock</span>
+    </a>
+    <div class="stat-tile">
+      <span class="stat-value">{{ stats.verifications }}</span>
+      <span class="stat-label">Community Verifications</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Active Relief Points</h2>
+        <p class="section-subtitle">Ordered by live availability and most recent community updates.</p>
+      </div>
+      <a href="{{ url_for('search') }}" class="btn btn-outline">View All {{ stats.total }} Resources</a>
+    </div>
+
+    {% if recent_resources %}
+      <div class="resource-grid">
+        {% for resource in recent_resources %}
+          {% include "_resource_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>No resources are listed yet. Be the first to contribute an emergency aid location.</p>
+        <a href="{{ url_for('add_resource') }}" class="btn btn-primary">Add First Resource</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-cta">
+  <div class="container cta-box">
+    <div>
+      <h2 class="cta-title">Know a supply point that isn&rsquo;t listed?</h2>
+      <p class="cta-copy">
+        Help neighbors avoid wasted trips. Submit verified food kitchens, water tankers,
+        safe shelters, or medical camps in under 60 seconds.
+      </p>
+    </div>
+    <a href="{{ url_for('add_resource') }}" class="btn btn-light btn-lg">Contribute a Resource</a>
+  </div>
+</section>
+{% endblock %}
